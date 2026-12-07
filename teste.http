@@ -1,0 +1,45 @@
+POST http://127.0.0.1:5000/instituicoesensino
+Content-Type: application/json
+
+{
+  "nu_ano_censo": 2024,
+  "co_entidade": "99999999",
+  "no_entidade": "ESCOLA TESTE API",
+  "no_uf": "Paraíba",
+  "sg_uf": "PB",
+  "co_uf": 25,
+  "no_municipio": "Guarabira",
+  "co_municipio": 2506301,
+  "qt_mat_bas": 100,
+  "qt_mat_inf": 20,
+  "qt_mat_fund": 50,
+  "qt_mat_med": 30,
+  "qt_mat_prof": 0,
+  "qt_mat_eja": 0,
+  "qt_mat_esp": 0
+}
+
+
+PUT http://127.0.0.1:5000/instituicoesensino/148906
+Content-Type: application/json
+
+{
+  "nu_ano_censo": 2024,
+  "co_entidade": "99999999",
+  "no_entidade": "testandoLiminte",
+  "no_uf": "Paraíba",
+  "sg_uf": "PB",
+  "co_uf": 25,
+  "no_municipio": "Guarabira",
+  "co_municipio": 2506301,
+  "qt_mat_bas": 100,
+  "qt_mat_inf": 20,
+  "qt_mat_fund": 50,
+  "qt_mat_med": 30,
+  "qt_mat_prof": 0,
+  "qt_mat_eja": 0,
+  "qt_mat_esp": 0
+}
+
+
+DELETE http://127.0.0.1:5000/instituicoesensino/148906
