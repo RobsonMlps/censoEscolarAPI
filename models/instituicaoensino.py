@@ -34,6 +34,20 @@ class InstituicaoEnsino(Base):
         return self.created_at
 
 
+class InstituicaoEnsinoIndicadores(Base):
+    __tablename__ = "instituicoes_ensino"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    co_uf: Mapped[int] = mapped_column(Integer, nullable=False)
+    possui_internet: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    possui_biblioteca: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    possui_lab_informatica: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    possui_quadra: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    possui_acessibilidade: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    possui_agua_potavel: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    possui_esgoto: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+
 class InstituicaoEnsinoCompactoSchema(Schema):
 
     id = fields.Int(dump_only=True)
