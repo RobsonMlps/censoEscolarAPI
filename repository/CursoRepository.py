@@ -1,9 +1,9 @@
-from sqlalchemy import func
+from sqlalchemy import delete, insert, select
 from sqlalchemy.exc import SQLAlchemyError
 
 from helpers.database import get_session
 from helpers.logger import logger
-from models.curso import Curso
+from models.curso import Curso, instituicao_curso
 
 
 class CursoRepository:
@@ -12,9 +12,11 @@ class CursoRepository:
 
     def list_by_institution(self, institution_id):
         try:
-            return self.session.query(Curso).filter(
-                Curso.instituicao_id == institution_id,
-                Curso.deleted_at.is_(None),
+            return self.session.query(Curso).join(
+                instituicao_curso,
+                Curso.id == instituicao_curso.c.curso_id,
+            ).filter(
+                instituicao_curso.c.instituicao_id == institution_id,
             ).order_by(Curso.id).all()
         except SQLAlchemyError:
             self.session.rollback()
@@ -23,26 +25,48 @@ class CursoRepository:
 
     def get_by_id(self, institution_id, course_id):
         try:
-            return self.session.query(Curso).filter(
-                Curso.instituicao_id == institution_id,
+            return self.session.query(Curso).join(
+                instituicao_curso,
+                Curso.id == instituicao_curso.c.curso_id,
+            ).filter(
+                instituicao_curso.c.instituicao_id == institution_id,
                 Curso.id == course_id,
-                Curso.deleted_at.is_(None),
             ).one_or_none()
         except SQLAlchemyError:
             self.session.rollback()
-            logger.exception("Erro ao buscar curso id=%s da instituição id=%s", course_id, institution_id)
+            logger.exception(
+                "Erro ao buscar curso id=%s da instituição id=%s",
+                course_id,
+                institution_id,
+            )
             raise
 
     def create(self, institution_id, data):
         try:
-            course = Curso(**data, instituicao_id=institution_id)
-            self.session.add(course)
+            course = self.session.query(Curso).filter_by(curso=data["curso"]).one_or_none()
+            if course is None:
+                course = Curso(curso=data["curso"])
+                self.session.add(course)
+                self.session.flush()
+
+            link_exists = self.session.execute(
+                select(instituicao_curso.c.id).where(
+                    instituicao_curso.c.instituicao_id == institution_id,
+                    instituicao_curso.c.curso_id == course.id,
+                )
+            ).first()
+            if link_exists is None:
+                self.session.execute(insert(instituicao_curso).values(
+                    instituicao_id=institution_id,
+                    curso_id=course.id,
+                ))
+
             self.session.commit()
             self.session.refresh(course)
             return course
         except SQLAlchemyError:
             self.session.rollback()
-            logger.exception("Erro ao cadastrar curso da instituição id=%s", institution_id)
+            logger.exception("Erro ao associar curso à instituição id=%s", institution_id)
             raise
 
     def update(self, institution_id, course_id, data):
@@ -58,7 +82,11 @@ class CursoRepository:
             return course
         except SQLAlchemyError:
             self.session.rollback()
-            logger.exception("Erro ao atualizar curso id=%s da instituição id=%s", course_id, institution_id)
+            logger.exception(
+                "Erro ao atualizar curso id=%s da instituição id=%s",
+                course_id,
+                institution_id,
+            )
             raise
 
     def delete(self, institution_id, course_id):
@@ -67,10 +95,25 @@ class CursoRepository:
             if course is None:
                 return False
 
-            course.deleted_at = func.now()
+            self.session.execute(delete(instituicao_curso).where(
+                instituicao_curso.c.instituicao_id == institution_id,
+                instituicao_curso.c.curso_id == course_id,
+            ))
+            still_linked = self.session.execute(
+                select(instituicao_curso.c.id).where(
+                    instituicao_curso.c.curso_id == course_id,
+                )
+            ).first()
+            if still_linked is None:
+                self.session.delete(course)
+
             self.session.commit()
             return True
         except SQLAlchemyError:
             self.session.rollback()
-            logger.exception("Erro ao remover curso id=%s da instituição id=%s", course_id, institution_id)
+            logger.exception(
+                "Erro ao remover curso id=%s da instituição id=%s",
+                course_id,
+                institution_id,
+            )
             raise

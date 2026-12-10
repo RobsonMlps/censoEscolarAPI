@@ -1,39 +1,46 @@
-CREATE TABLE IF NOT EXISTS instituicoes (
+CREATE TABLE IF NOT EXISTS instituicoes_ensino (
     id SERIAL PRIMARY KEY,
-    no_entidade TEXT NOT NULL,
-    co_entidade TEXT NOT NULL,
-    no_uf TEXT NOT NULL,
-    sg_uf TEXT NOT NULL,
+    co_entidade INTEGER NOT NULL UNIQUE,
+    no_entidade VARCHAR(255) NOT NULL,
+    no_uf VARCHAR(100) NOT NULL,
+    sg_uf VARCHAR(2) NOT NULL,
     co_uf INTEGER NOT NULL,
-    no_municipio TEXT NOT NULL,
+    no_municipio VARCHAR(150) NOT NULL,
     co_municipio INTEGER NOT NULL,
     nu_ano_censo INTEGER NOT NULL,
-    qt_mat_bas INTEGER NOT NULL,
-    qt_mat_inf INTEGER NOT NULL,
-    qt_mat_fund INTEGER NOT NULL,
-    qt_mat_med INTEGER NOT NULL,
-    qt_mat_prof INTEGER NOT NULL,
-    qt_mat_eja INTEGER NOT NULL,
-    qt_mat_esp INTEGER NOT NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL
+    qt_mat_bas INTEGER NOT NULL DEFAULT 0,
+    qt_mat_inf INTEGER NOT NULL DEFAULT 0,
+    qt_mat_fund INTEGER NOT NULL DEFAULT 0,
+    qt_mat_med INTEGER NOT NULL DEFAULT 0,
+    qt_mat_prof INTEGER NOT NULL DEFAULT 0,
+    qt_mat_eja INTEGER NOT NULL DEFAULT 0,
+    qt_mat_esp INTEGER NOT NULL DEFAULT 0,
+    possui_internet INTEGER NOT NULL DEFAULT 0,
+    possui_biblioteca INTEGER NOT NULL DEFAULT 0,
+    possui_lab_informatica INTEGER NOT NULL DEFAULT 0,
+    possui_quadra INTEGER NOT NULL DEFAULT 0,
+    possui_acessibilidade INTEGER NOT NULL DEFAULT 0,
+    possui_agua_potavel INTEGER NOT NULL DEFAULT 0,
+    possui_esgoto INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE INDEX IF NOT EXISTS idx_instituicoes_co_municipio
+    ON instituicoes_ensino (co_municipio);
+CREATE INDEX IF NOT EXISTS idx_instituicoes_co_uf
+    ON instituicoes_ensino (co_uf);
 
 CREATE TABLE IF NOT EXISTS cursos (
     id SERIAL PRIMARY KEY,
-    co_curso INTEGER NOT NULL,
-    no_curso TEXT NOT NULL,
-    qt_mat_curso_tec INTEGER NOT NULL,
-    qt_mat_curso_tec_iftp INTEGER NOT NULL,
-    qt_mat_curso_tec_conc INTEGER NOT NULL,
-    qt_mat_curso_tec_subs INTEGER NOT NULL,
-    qt_mat_curso_tec_eja INTEGER NOT NULL,
-    qt_mat_curso_tec_nm INTEGER NOT NULL,
-    instituicao_id INTEGER NOT NULL REFERENCES instituicoes(id) ON DELETE CASCADE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    deleted_at TIMESTAMP NULL,
-    UNIQUE (instituicao_id, co_curso)
+    curso VARCHAR(180) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS instituicao_curso (
+    id SERIAL PRIMARY KEY,
+    instituicao_id INTEGER NOT NULL
+        REFERENCES instituicoes_ensino(id) ON DELETE CASCADE,
+    curso_id INTEGER NOT NULL
+        REFERENCES cursos(id) ON DELETE CASCADE,
+    UNIQUE (instituicao_id, curso_id)
 );
 
 
@@ -44,13 +51,3 @@ CREATE TABLE IF NOT EXISTS tb_usuario (
     nascimento TEXT,
     email TEXT
 );
-
-
-ALTER TABLE IF EXISTS public.instituicoes_ensino
-    ADD COLUMN IF NOT EXISTS possui_internet INTEGER NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS possui_biblioteca INTEGER NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS possui_lab_informatica INTEGER NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS possui_quadra INTEGER NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS possui_acessibilidade INTEGER NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS possui_agua_potavel INTEGER NOT NULL DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS possui_esgoto INTEGER NOT NULL DEFAULT 0;

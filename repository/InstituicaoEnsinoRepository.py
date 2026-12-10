@@ -1,4 +1,4 @@
-from sqlalchemy import func, text
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
 from helpers.database import get_session
@@ -12,9 +12,7 @@ class InstituicaoEnsinoRepository:
 
     def list_all(self, limit, offset, filters=None):
         try:
-            query = self.session.query(InstituicaoEnsino).filter(
-                InstituicaoEnsino.deleted_at.is_(None)
-            )
+            query = self.session.query(InstituicaoEnsino)
             for field, value in (filters or {}).items():
                 query = query.filter(getattr(InstituicaoEnsino, field) == value)
 
@@ -30,7 +28,6 @@ class InstituicaoEnsinoRepository:
         try:
             return self.session.query(InstituicaoEnsino).filter(
                 InstituicaoEnsino.id == institution_id,
-                InstituicaoEnsino.deleted_at.is_(None),
             ).one_or_none()
         except SQLAlchemyError:
             self.session.rollback()
@@ -67,11 +64,10 @@ class InstituicaoEnsinoRepository:
 
     def delete(self, institution_id):
         try:
-            institution = self.get_by_id(institution_id)
+            institution = self.session.get(InstituicaoEnsino, institution_id)
             if institution is None:
                 return False
-
-            institution.deleted_at = func.now()
+            self.session.delete(institution)
             self.session.commit()
             return True
         except SQLAlchemyError:
@@ -80,15 +76,17 @@ class InstituicaoEnsinoRepository:
             raise
 
     def getCursosByInstituicao(self, instituicao_id):
+        from models.curso import Curso, instituicao_curso
+
         try:
-            result = self.session.execute(text("""
-                SELECT cursos.id, cursos.instituicao_id, cursos.co_curso, cursos.no_curso
-                FROM cursos
-                INNER JOIN instituicoes ON cursos.instituicao_id = instituicoes.id
-                WHERE instituicoes.id = :instituicao_id AND instituicoes.deleted_at IS NULL
-                ORDER BY cursos.no_curso
-            """), {"instituicao_id": instituicao_id})
-            return [dict(row._mapping) for row in result]
+            return [
+                {"id": course.id, "curso": course.curso}
+                for course in self.session.query(Curso)
+                .join(instituicao_curso, Curso.id == instituicao_curso.c.curso_id)
+                .filter(instituicao_curso.c.instituicao_id == instituicao_id)
+                .order_by(Curso.curso)
+                .all()
+            ]
         except SQLAlchemyError:
             self.session.rollback()
             logger.exception("Erro ao buscar cursos da instituição id=%s", instituicao_id)

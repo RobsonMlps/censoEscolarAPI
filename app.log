@@ -1,15 +1,139 @@
-2026-10-20 23:42:35,665 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:04:46,281 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:04:47,216 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:04:47,850 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:04:48,129 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:04:48,390 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:05:24,690 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:10:32,447 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:11:30,014 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:11:31,120 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:11:46,745 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:11:47,734 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-10-21 00:11:48,027 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-11-30 01:14:37,537 - ERROR - Erro no processamento dos dados no Banco de Dados
-2026-11-30 01:14:38,604 - ERROR - Erro no processamento dos dados no Banco de Dados
+2026-12-10 03:25:31,703 - ERROR - Falha de banco ao cadastrar instituição de ensino
+Traceback (most recent call last):
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.UndefinedTable: relation "instituicoes" does not exist
+LINE 1: INSERT INTO instituicoes (no_entidade, co_entidade, no_uf, s...
+                    ^
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/services/InstituicaoEnsinoService.py", line 99, in create
+    institution = self.repository.create(validated_data)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/repository/InstituicaoEnsinoRepository.py", line 44, in create
+    self.session.commit()
+    ~~~~~~~~~~~~~~~~~~~^^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2177, in commit
+    trans.commit(_to_root=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction.commit>", line 2, in commit
+    return target(fn, self, _to_root=_to_root)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 1412, in commit
+    self._prepare_impl()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._prepare_impl>", line 2, in _prepare_impl
+    return target(fn, self)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 1386, in _prepare_impl
+    self.session.flush()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 4626, in flush
+    self._flush(objects)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "<sqlalchemy generated warned() wrapper for sqlalchemy.orm.session.Session._flush>", line 2, in _flush
+    return target(fn, self, objects=objects)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/util/deprecations.py", line 281, in warned
+    return fn(*args, **kwargs)  # type: ignore[no-any-return]
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 4769, in _flush
+    with util.safe_reraise():
+         ~~~~~~~~~~~~~~~~~^^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 4730, in _flush
+    flush_context.execute()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/unitofwork.py", line 467, in execute
+    rec.execute(self)
+    ~~~~~~~~~~~^^^^^^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/unitofwork.py", line 643, in execute
+    util.preloaded.orm_persistence._save_obj(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.mapper,
+        ^^^^^^^^^^^^
+        uow.states_for_mapper_hierarchy(self.mapper, False, False),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        uow,
+        ^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/persistence.py", line 92, in _save_obj
+    _emit_insert_statements(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        base_mapper,
+        ^^^^^^^^^^^^
+    ...<3 lines>...
+        insert,
+        ^^^^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/orm/persistence.py", line 1250, in _emit_insert_statements
+    result = connection.execute(
+        statement,
+        params,
+        execution_options=execution_options,
+    )
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1494, in execute
+    return meth(
+        self,
+        distilled_parameters,
+        execution_options or NO_OPTIONS,
+    )
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/sql/elements.py", line 534, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self, distilled_params, execution_options
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1714, in _execute_clauseelement
+    ret = self._execute_context(
+        dialect,
+    ...<9 lines>...
+        param_dict=param_dict,
+    )
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1868, in _execute_context
+    return self._exec_single_context(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        dialect, context, statement, parameters
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1996, in _exec_single_context
+    self._handle_dbapi_exception(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        e, str_statement, effective_parameters, cursor, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2351, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self.dialect.do_execute(
+    ~~~~~~~~~~~~~~~~~~~~~~~^
+        cursor, str_statement, effective_parameters, context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/usuario/Área de trabalho/censoEscolarAPI/venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+sqlalchemy.exc.ProgrammingError: (psycopg2.errors.UndefinedTable) relation "instituicoes" does not exist
+LINE 1: INSERT INTO instituicoes (no_entidade, co_entidade, no_uf, s...
+                    ^
+
+[SQL: INSERT INTO instituicoes (no_entidade, co_entidade, no_uf, sg_uf, co_uf, no_municipio, co_municipio, nu_ano_censo, qt_mat_bas, qt_mat_inf, qt_mat_fund, qt_mat_med, qt_mat_prof, qt_mat_eja, qt_mat_esp, deleted_at) VALUES (%(no_entidade)s, %(co_entidade)s, %(no_uf)s, %(sg_uf)s, %(co_uf)s, %(no_municipio)s, %(co_municipio)s, %(nu_ano_censo)s, %(qt_mat_bas)s, %(qt_mat_inf)s, %(qt_mat_fund)s, %(qt_mat_med)s, %(qt_mat_prof)s, %(qt_mat_eja)s, %(qt_mat_esp)s, %(deleted_at)s) RETURNING instituicoes.id, instituicoes.created_at]
+[parameters: {'no_entidade': 'Escola Teste Censo 2025', 'co_entidade': '99999001', 'no_uf': 'Paraiba', 'sg_uf': 'PB', 'co_uf': 25, 'no_municipio': 'Belem', 'co_municipio': 2501908, 'nu_ano_censo': 2025, 'qt_mat_bas': 150, 'qt_mat_inf': 30, 'qt_mat_fund': 80, 'qt_mat_med': 40, 'qt_mat_prof': 0, 'qt_mat_eja': 0, 'qt_mat_esp': 0, 'deleted_at': None}]
+(Background on this error at: https://sqlalche.me/e/21/f405)

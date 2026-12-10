@@ -18,7 +18,7 @@ class ServiceError(Exception):
 
 class InstituicaoEnsinoService:
     FILTER_FIELDS = {
-        "co_entidade": str,
+        "co_entidade": int,
         "co_uf": int,
         "co_municipio": int,
         "nu_ano_censo": int,
