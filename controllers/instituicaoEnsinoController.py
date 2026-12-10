@@ -1,106 +1,100 @@
 from flask import request
-from psycopg2 import Error as DatabaseError
-from marshmallow import ValidationError
 from flask_restful import Resource
+from sqlalchemy.exc import SQLAlchemyError
 
-from models.instituicaoensino import InstituicaoEnsino, InstituicaoEnsinoSchema, InstituicaoEnsinoCompactoSchema
-from services.InstituicaoEnsinoService import InstituicaoEnsinoService
-from helpers.logger import logger
+from models.instituicaoensino import InstituicaoEnsinoSchema
+from services.InstituicaoEnsinoService import InstituicaoEnsinoService, ServiceError
+
 
 instituicaoEnsinoSchema = InstituicaoEnsinoSchema()
 instituicoesEnsinoSchema = InstituicaoEnsinoSchema(many=True)
-instituicaoEnsinoCompactoSchema = InstituicaoEnsinoCompactoSchema(many=True)
 
 
-# Rota: /v1/instituicoesensino (sem ID)
+def service_error_response(error):
+    response = {"mensagem": error.message}
+    if error.details:
+        response["campos"] = error.details
+    return response, error.status_code
+
+
 class InstituicoesResource(Resource):
     def get(self):
+        filters = {
+            field: value
+            for field, value in request.args.items()
+            if field not in {"page", "per_page"}
+        }
         try:
-            page = int(request.args.get("page", 1))
-            per_page = int(request.args.get("per_page", 10))
-
-            logger.info(f"Listando as Instituições de Ensino - página {page} com {per_page} registros")
-
-            service = InstituicaoEnsinoService()
-            resultado = service.get_all(page, per_page)
-            resultado["data"] = instituicaoEnsinoCompactoSchema.dump(resultado["data"])
-
-            logger.info("Finalizando o processamento da Listagem")
-            return resultado, 200
-
-        except ValueError:
-            return {"erro": "Parâmetros de paginação inválidos"}, 400
-        except DatabaseError:
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            result = InstituicaoEnsinoService().get_all(
+                request.args.get("page", 1),
+                request.args.get("per_page", 10),
+                filters,
+            )
+            result["data"] = instituicoesEnsinoSchema.dump(result["data"])
+            return result, 200
+        except ServiceError as error:
+            return service_error_response(error)
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500
 
     def post(self):
         try:
-            data = instituicaoEnsinoSchema.load(request.get_json())
-            instituicao = InstituicaoEnsinoService().create(data)
-            return instituicaoEnsinoSchema.dump(instituicao), 201
-
-        except ValidationError as err:
-            return {"erro": "Dados inválidos", "campos": err.messages}, 400
-        except DatabaseError:
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            institution = InstituicaoEnsinoService().create(request.get_json(silent=True))
+            return instituicaoEnsinoSchema.dump(institution), 201
+        except ServiceError as error:
+            return service_error_response(error)
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500
 
 
-# Rota: /v1/instituicoesensino/<int:id> (com ID)
 class InstituicaoResource(Resource):
     def get(self, id):
         try:
-            service = InstituicaoEnsinoService()
-            instituicaoEnsino = service.get_by_id(id)
-
-            if instituicaoEnsino is None:
-                return {"mensagem": "Instituição de ensino não encontrada"}, 404
-
-            return instituicaoEnsinoSchema.dump(instituicaoEnsino), 200
-
-        except DatabaseError:
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            institution = InstituicaoEnsinoService().get_by_id(id)
+            return instituicaoEnsinoSchema.dump(institution), 200
+        except ServiceError as error:
+            return service_error_response(error)
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500
 
     def put(self, id):
         try:
-            data = instituicaoEnsinoSchema.load(request.get_json())
-            instituicao = InstituicaoEnsinoService().update(id, data)
+            institution = InstituicaoEnsinoService().update(
+                id, request.get_json(silent=True)
+            )
+            return instituicaoEnsinoSchema.dump(institution), 200
+        except ServiceError as error:
+            return service_error_response(error)
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500
 
-            if instituicao is None:
-                return {"mensagem": "Instituição de ensino não encontrada"}, 404
-
-            return instituicaoEnsinoSchema.dump(instituicao), 200
-
-        except ValidationError as err:
-            return {"erro": "Dados inválidos", "campos": err.messages}, 400
-        except DatabaseError:
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+    def patch(self, id):
+        try:
+            institution = InstituicaoEnsinoService().update(
+                id, request.get_json(silent=True), partial=True
+            )
+            return instituicaoEnsinoSchema.dump(institution), 200
+        except ServiceError as error:
+            return service_error_response(error)
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500
 
     def delete(self, id):
         try:
-            removida = InstituicaoEnsinoService().delete(id)
-
-            if not removida:
-                return {"mensagem": "Instituição de ensino não encontrada"}, 404
-
+            InstituicaoEnsinoService().delete(id)
             return "", 204
+        except ServiceError as error:
+            return service_error_response(error)
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500
 
-        except DatabaseError:
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
 
-
-
-
-    # Rota: /v1/instituicoesensino/<int:id>/cursos
 class InstituicaoCursosResource(Resource):
     def get(self, id):
         try:
-            service = InstituicaoEnsinoService()
-            cursos = service.get_cursos_by_instituicao(id)
-
-            if cursos is None:
+            courses = InstituicaoEnsinoService().get_cursos_by_instituicao(id)
+            if courses is None:
                 return {"mensagem": "Instituição de ensino não encontrada"}, 404
-
-            return cursos, 200
-
-        except DatabaseError:
-            return {"mensagem": "Problema ao estabelecer a conexão"}, 500
+            return courses, 200
+        except SQLAlchemyError:
+            return {"mensagem": "Erro ao acessar o banco de dados"}, 500

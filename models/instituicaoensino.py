@@ -1,47 +1,37 @@
 from marshmallow import Schema, fields, validate
-from datetime import datetime
+from sqlalchemy import DateTime, Integer, String, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-class InstituicaoEnsino:
 
-    def __init__(
-        self,
-        no_entidade,
-        co_entidade,
-        no_uf,
-        sg_uf,
-        co_uf,
-        no_municipio,
-        co_municipio,
-        nu_ano_censo,
-        qt_mat_bas,
-        qt_mat_inf,
-        qt_mat_fund,
-        qt_mat_med,
-        qt_mat_prof,
-        qt_mat_eja,
-        qt_mat_esp,
-        id=None,
-        created=None,
-    ):
-        self.id = id
-        self.no_entidade = no_entidade
-        self.co_entidade = co_entidade
-        self.no_uf = no_uf
-        self.sg_uf = sg_uf
-        self.co_uf = co_uf
-        self.no_municipio = no_municipio
-        self.co_municipio = co_municipio
-        self.nu_ano_censo = nu_ano_censo
-        self.qt_mat_bas = qt_mat_bas
-        self.qt_mat_inf = qt_mat_inf
-        self.qt_mat_fund = qt_mat_fund
-        self.qt_mat_med = qt_mat_med
-        self.qt_mat_prof = qt_mat_prof
-        self.qt_mat_eja = qt_mat_eja
-        self.qt_mat_esp = qt_mat_esp
-        if isinstance(created, str):
-            created = datetime.fromisoformat(created)
-        self.created = created
+class Base(DeclarativeBase):
+    pass
+
+
+class InstituicaoEnsino(Base):
+    __tablename__ = "instituicoes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    no_entidade: Mapped[str] = mapped_column(String, nullable=False)
+    co_entidade: Mapped[str] = mapped_column(String, nullable=False)
+    no_uf: Mapped[str] = mapped_column(String, nullable=False)
+    sg_uf: Mapped[str] = mapped_column(String, nullable=False)
+    co_uf: Mapped[int] = mapped_column(Integer, nullable=False)
+    no_municipio: Mapped[str] = mapped_column(String, nullable=False)
+    co_municipio: Mapped[int] = mapped_column(Integer, nullable=False)
+    nu_ano_censo: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_bas: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_inf: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_fund: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_med: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_prof: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_eja: Mapped[int] = mapped_column(Integer, nullable=False)
+    qt_mat_esp: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[object] = mapped_column(DateTime, nullable=False, server_default=func.now())
+    deleted_at: Mapped[object | None] = mapped_column(DateTime, nullable=True)
+
+    @property
+    def created(self):
+        return self.created_at
 
 
 class InstituicaoEnsinoCompactoSchema(Schema):
